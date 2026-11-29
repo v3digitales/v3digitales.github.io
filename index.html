@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V3 Digitales — Hub Central de Proyectos</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-hover: #1a2333;
+      --border: #1f2937;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.15);
+      --green: #10b981;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --font-mono: 'JetBrains Mono', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .container { max-width: 1240px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.75rem;
+    }
+    .brand h1 {
+      font-family: var(--font-mono);
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+    .brand h1 span.dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+      display: inline-block;
+    }
+    .brand p { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+    .stats {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      color: var(--accent);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1 1 280px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .filter-btn {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.55rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { color: var(--text); border-color: #374151; }
+    .filter-btn.active {
+      background: var(--accent-glow);
+      color: var(--accent);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .category-section { margin-bottom: 2.5rem; }
+    .category-title {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.9rem;
+      transition: transform 0.15s, border-color 0.15s, background 0.15s;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #374151;
+      background: var(--panel-hover);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
+    .card-title { font-weight: 600; font-size: 1.05rem; color: var(--text); }
+    .card-url {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+      margin-top: 0.25rem;
+    }
+    .card-actions {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: auto;
+    }
+    .btn-open {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: background 0.15s;
+    }
+    .btn-open:hover { background: rgba(56, 189, 248, 0.22); }
+    .btn-copy {
+      background: #1f2937;
+      color: var(--text);
+      border: 1px solid #374151;
+      padding: 0.5rem 0.75rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      transition: all 0.15s;
+    }
+    .btn-copy:hover { background: #374151; }
+    .btn-copy.copied { background: rgba(16, 185, 129, 0.2); color: var(--green); border-color: var(--green); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1><span class="dot"></span> v3digitales // hub</h1>
+        <p>Directorio central de aplicaciones web, SaaS y herramientas desplegadas</p>
+      </div>
+      <div class="stats" id="stats">26 proyectos activos</div>
+    </header>
+
+    <div class="controls">
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Buscar proyecto o URL..." autocomplete="off" />
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter-btn active" data-cat="all">Todos</button>
+        <button class="filter-btn" data-cat="empresas">Empresas</button>
+        <button class="filter-btn" data-cat="saas">SaaS & Legal</button>
+        <button class="filter-btn" data-cat="radares">Radares & Trámites</button>
+        <button class="filter-btn" data-cat="ocio">Ocio & Jarvis</button>
+      </div>
+    </div>
+
+    <div id="catalog"></div>
+  </div>
+
+  <script>
+    const DATA = [
+      {
+        id: "empresas",
+        title: "Empresas y Dominios Propios",
+        items: [
+          { name: "Raíces & Sabores", url: "https://raicesysaboreses.com" },
+          { name: "V3 Tech Lab", url: "https://v3techlab.com" },
+          { name: "V3 Films", url: "https://v3films.com" },
+          { name: "Sublicraft", url: "https://sublicraft.com" },
+          { name: "PrecioRadar ES", url: "https://precioradar-es.pages.dev" }
+        ]
+      },
+      {
+        id: "saas",
+        title: "Herramientas SaaS, Legal y Utilidades España",
+        items: [
+          { name: "FactuFácil ES", url: "https://v3digitales.github.io/factufacil-es/" },
+          { name: "PDFRápido ES", url: "https://v3digitales.github.io/pdfrapido-es/" },
+          { name: "ContratoFácil ES", url: "https://v3digitales.github.io/contratofacil-es/" },
+          { name: "LegalFácil ES", url: "https://v3digitales.github.io/legalfacil-es/" },
+          { name: "Generador Legal RGPD", url: "https://v3digitales.github.io/generador-legal-rgpd/" },
+          { name: "Optimizador Masivo WebP", url: "https://v3digitales.github.io/optimizador-masivo-webp/" },
+          { name: "DirectorioIA España", url: "https://v3digitales.github.io/directorioia-espana/" },
+          { name: "Widgets Embebibles ES", url: "https://v3digitales.github.io/widgets-embebibles-es/" },
+          { name: "Tech Lab V3", url: "https://v3digitales.github.io/tech-lab/" }
+        ]
+      },
+      {
+        id: "radares",
+        title: "Radares, Comparadores y Trámites",
+        items: [
+          { name: "CitaPrevia Radar", url: "https://v3digitales.github.io/citaprevia-radar/" },
+          { name: "GasolineraHoy", url: "https://v3digitales.github.io/gasolinerahoy/" },
+          { name: "Radar Subvenciones BDNS", url: "https://v3digitales.github.io/radar-subvenciones-bdns/" },
+          { name: "MultasDGT Recurso", url: "https://v3digitales.github.io/multasdgt-recurso/" },
+          { name: "TarifaLimpia", url: "https://v3digitales.github.io/tarifalimpia/" },
+          { name: "TasaPrecio Check", url: "https://v3digitales.github.io/tasaprecio-check/" },
+          { name: "CalculaNota PAU", url: "https://v3digitales.github.io/calculanota-pau/" }
+        ]
+      },
+      {
+        id: "ocio",
+        title: "Ocio, E-commerce y Ecosistema Jarvis",
+        items: [
+          { name: "Fútbol de Oro", url: "https://v3digitales.github.io/futboldeoro/" },
+          { name: "RetoDiario ES", url: "https://v3digitales.github.io/retodiario-es/" },
+          { name: "Fortium", url: "https://v3digitales.github.io/fortium/" },
+          { name: "Jarvis TV", url: "https://v3digitales.github.io/jarvis-tv/" },
+          { name: "Oficina de Agentes", url: "https://v3digitales.github.io/oficina-agentes/" }
+        ]
+      }
+    ];
+
+    const catalog = document.getElementById("catalog");
+    const searchInput = document.getElementById("searchInput");
+    const statsEl = document.getElementById("stats");
+    let currentCat = "all";
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+      catalog.innerHTML = "";
+      let visibleCount = 0;
+
+      DATA.forEach(cat => {
+        if (currentCat !== "all" && cat.id !== currentCat) return;
+        const filtered = cat.items.filter(i =>
+          i.name.toLowerCase().includes(q) || i.url.toLowerCase().includes(q)
+        );
+        if (!filtered.length) return;
+
+        visibleCount += filtered.length;
+        const sec = document.createElement("section");
+        sec.className = "category-section";
+        sec.innerHTML = `<h2 class="category-title">${cat.title} (${filtered.length})</h2>`;
+        const grid = document.createElement("div");
+        grid.className = "grid";
+
+        filtered.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <div>
+              <div class="card-title">${item.name}</div>
+              <div class="card-url">${item.url}</div>
+            </div>
+            <div class="card-actions">
+              <a class="btn-open" href="${item.url}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>
+              <button class="btn-copy" data-url="${item.url}">Copiar</button>
+            </div>
+          `;
+          grid.appendChild(card);
+        });
+        sec.appendChild(grid);
+        catalog.appendChild(sec);
+      });
+
+      statsEl.textContent = `${visibleCount} proyectos activos`;
+    }
+
+    catalog.addEventListener("click", async e => {
+      const btn = e.target.closest(".btn-copy");
+      if (!btn) return;
+      try {
+        await navigator.clipboard.writeText(btn.dataset.url);
+        btn.textContent = "¡Copiado!";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = "Copiar";
+          btn.classList.remove("copied");
+        }, 1400);
+      } catch {}
+    });
+
+    document.getElementById("filters").addEventListener("click", e => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      currentCat = btn.dataset.cat;
+      render();
+    });
+
+    searchInput.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
