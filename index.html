@@ -145,6 +145,12 @@
     }
     .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem; }
     .card-title { font-weight: 600; font-size: 1.05rem; color: var(--text); }
+    .card-desc {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 0.35rem;
+      line-height: 1.4;
+    }
     .card-url {
       font-family: var(--font-mono);
       font-size: 0.78rem;
@@ -194,7 +200,7 @@
         <h1><span class="dot"></span> v3digitales // hub</h1>
         <p>Directorio central de aplicaciones web, SaaS y herramientas desplegadas</p>
       </div>
-      <div class="stats" id="stats">26 proyectos activos</div>
+      <div class="stats" id="stats">27 proyectos activos</div>
     </header>
 
     <div class="controls">
@@ -203,6 +209,7 @@
       </div>
       <div class="filters" id="filters">
         <button class="filter-btn active" data-cat="all">Todos</button>
+        <button class="filter-btn" data-cat="apis">APIs</button>
         <button class="filter-btn" data-cat="empresas">Empresas</button>
         <button class="filter-btn" data-cat="saas">SaaS & Legal</button>
         <button class="filter-btn" data-cat="radares">Radares & Trámites</button>
@@ -215,6 +222,17 @@
 
   <script>
     const DATA = [
+      {
+        id: "apis",
+        title: "APIs Comerciales (RapidAPI)",
+        items: [
+          {
+            name: "Spain Fiscal, Image & Grants API",
+            desc: "Validación DNI/NIE/CIF/IBAN, optimizador EXIF y buscador de subvenciones BDNS",
+            url: "https://rapidapi.com/MarioValentinoBenitesViera/api/spain-fiscal-image-grants-api"
+          }
+        ]
+      },
       {
         id: "empresas",
         title: "Empresas y Dominios Propios",
@@ -280,7 +298,9 @@
       DATA.forEach(cat => {
         if (currentCat !== "all" && cat.id !== currentCat) return;
         const filtered = cat.items.filter(i =>
-          i.name.toLowerCase().includes(q) || i.url.toLowerCase().includes(q)
+          i.name.toLowerCase().includes(q) ||
+          i.url.toLowerCase().includes(q) ||
+          (i.desc && i.desc.toLowerCase().includes(q))
         );
         if (!filtered.length) return;
 
@@ -297,6 +317,7 @@
           card.innerHTML = `
             <div>
               <div class="card-title">${item.name}</div>
+              ${item.desc ? `<div class="card-desc">${item.desc}</div>` : ""}
               <div class="card-url">${item.url}</div>
             </div>
             <div class="card-actions">
